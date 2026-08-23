@@ -33,5 +33,7 @@ namespace Builder.Models
             }
 
         }
+
+        public EntityType EquipType { get; set; }
     }
 }

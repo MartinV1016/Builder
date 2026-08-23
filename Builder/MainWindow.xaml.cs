@@ -28,12 +28,6 @@ namespace Builder
             InitializeComponent();
             EntityList.ItemsSource = Sample.Entities;
             ModList.ItemsSource=Sample.Mods;
-            
-            
-            
-            
-            
-            
         }
 
         private void EntityList_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -44,6 +38,16 @@ namespace Builder
                 Entity = selected,
                 CalculatedStats = selected.BaseStats.Select(stat => new Stat(stat.Name, stat.Value)).ToList()
             };
+            if (selected.EType == EntityType.Character) {
+                DPSArea.Visibility = Visibility.Collapsed;
+                CalculateDpsButton.Visibility = Visibility.Collapsed;
+            }
+            else
+            {
+                DPSArea.Visibility = Visibility.Visible;
+                CalculateDpsButton.Visibility = Visibility.Visible;
+            }
+                ModList.ItemsSource = Sample.Mods.Where(mod => mod.EquipType == selected.EType).ToList();
             EntityList.Visibility = Visibility.Collapsed;
             StatList.Text = $"";
             StatList.Text = $"Stats:\n";
@@ -51,6 +55,8 @@ namespace Builder
             {
                 StatList.Text += $"{item.Name}:{item.Value}\n\n";
             }
+
+
             UpdateLayout();
             
             RefreshBuild();
@@ -70,6 +76,11 @@ namespace Builder
             if (currentBuild.Mods.Contains(selectedMod))
             {
                 MessageBox.Show("You can't have duplicate mods!");
+                return;
+            }
+            if (selectedMod.EquipType != currentBuild.Entity.EType)
+            {
+                MessageBox.Show("The Equipment types don't match");
                 return;
             }
             else

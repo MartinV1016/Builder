@@ -69,13 +69,13 @@
         <Grid Grid.Row="0" Grid.Column="2">
             <Grid.RowDefinitions>
                 <RowDefinition Height="*"/>
-                <RowDefinition Height="35"/>
+                <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
             <Border Grid.Row="0" Grid.Column="2" BorderBrush="Gray" BorderThickness="1" Margin="5">
                 <TextBlock x:Name="StatList" TextWrapping="Wrap"/>
             </Border>
-            <Border Grid.Row="1" Grid.Column="2" BorderBrush="Gray" BorderThickness="1" Margin="5">
-                <TextBlock x:Name="DPSText" TextWrapping="Wrap" Grid.Row="1" Grid.Column="2"/>
+            <Border x:Name="DPSArea" Grid.Row="1" Grid.Column="2" BorderBrush="Gray" BorderThickness="1" Margin="5">
+                <TextBlock x:Name="DPSText" TextWrapping="Wrap" Grid.Row="1" Grid.Column="2" Height="23" VerticalAlignment="Top"/>
             </Border>
         </Grid>
         
@@ -116,7 +116,7 @@
         <Grid Grid.Row="1" Grid.Column="3">
             <Grid.RowDefinitions>
                 <RowDefinition Height="*"/>
-                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
 
             <Button x:Name="CalculateButton" Content="Calculate" Grid.Row="0" Grid.Column="0" Margin="5" Click="CalculateButton_Click"/>
