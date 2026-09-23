@@ -22,16 +22,24 @@ namespace Builder.Models
         {
             get
             {
-                
-                string text=Name;
-                foreach (ModEffect effect in Effects) {
-                    string TypeText = effect.Type == Modifier.Percent ? "%" : "";
-                    text += $"\n+{effect.Value}{TypeText} {effect.StatMod}";
-                }
-
+                string text = Name;
+                if (!string.IsNullOrEmpty(EffectsText))
+                    text += "\n" + EffectsText;
                 return text;
             }
+        }
 
+        public string EffectsText
+        {
+            get
+            {
+                return string.Join("\n", Effects.Select(effect =>
+                {
+                    string typeText = effect.Type == Modifier.Percent ? "%" : "";
+                    string sign = effect.Value > 0 ? "+" : "";
+                    return $"{sign}{effect.Value}{typeText} {effect.StatMod}";
+                }));
+            }
         }
 
         public EntityType EquipType { get; set; }

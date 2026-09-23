@@ -10,5 +10,6 @@ namespace Builder.Models
     {
         public static string Name => "Empty";
         public static string DisplayValue => "";
+        public string DisplayText => "Empty";
     }
 }

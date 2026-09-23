@@ -32,12 +32,15 @@ namespace Builder
 
         private void EntityList_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            Entity selected = (Entity)EntityList.SelectedItem;
+            if (EntityList.SelectedItem is not Entity selected) return;
+
             currentBuild = new Build
             {
                 Entity = selected,
                 CalculatedStats = selected.BaseStats.Select(stat => new Stat(stat.Name, stat.Value)).ToList()
             };
+            BuildTitle.Text = selected.Name;
+            BuildType.Text = selected.EType.ToString();
             if (selected.EType == EntityType.Character) {
                 DPSArea.Visibility = Visibility.Collapsed;
                 CalculateDpsButton.Visibility = Visibility.Collapsed;
@@ -46,16 +49,11 @@ namespace Builder
             {
                 DPSArea.Visibility = Visibility.Visible;
                 CalculateDpsButton.Visibility = Visibility.Visible;
+                DPSText.Text = "—";
             }
-                ModList.ItemsSource = Sample.Mods.Where(mod => mod.EquipType == selected.EType).ToList();
+            ModList.ItemsSource = Sample.Mods.Where(mod => mod.EquipType == selected.EType).ToList();
             EntityList.Visibility = Visibility.Collapsed;
-            StatList.Text = $"";
-            StatList.Text = $"Stats:\n";
-            foreach (var item in selected.BaseStats)
-            {
-                StatList.Text += $"{item.Name}:{item.Value}\n\n";
-            }
-
+            RenderStats(selected.BaseStats, null);
 
             UpdateLayout();
             
@@ -99,17 +97,18 @@ namespace Builder
             StatCalculator calculator = new();
 
             currentBuild.CalculatedStats = calculator.Calculate(currentBuild);
-            StatList.Text = $"";
-            StatList.Text = $"Stats:\n";
+            RenderStats(currentBuild.Entity.BaseStats, currentBuild.CalculatedStats);
+        }
 
-            foreach (var stat in currentBuild.CalculatedStats) {
-                var baseStat=currentBuild.Entity.BaseStats.First(s => s.Name == stat.Name);
-                StatList.Text += $"{stat.Name}:{baseStat.Value} -> {stat.Value}\n\n";
-            }
+        private void ModList_MouseDoubleClick(object sender, MouseButtonEventArgs e)
+        {
+            Add_Mod_Click(sender, e);
         }
 
         private void RefreshBuild()
         {
+            if (currentBuild == null) return;
+
             var slots=new List<object>();
 
             foreach (var mod in currentBuild.Mods) {
@@ -166,7 +165,7 @@ namespace Builder
                     continue;
                 }
             }
-            DPSText.Text=$"Damage per Second: {calculator.CalculateDPS(atk, spd)}\n";
+            DPSText.Text = FormatValue(calculator.CalculateDPS(atk, spd));
             
         }
 
@@ -178,5 +177,47 @@ namespace Builder
             RefreshBuild();
             CalculateButton_Click(null!, null!);
         }
+
+        private void RenderStats(IEnumerable<Stat> baseStats, List<Stat>? calculated)
+        {
+            var rows = new List<StatRow>();
+            foreach (var item in baseStats)
+            {
+                var current = calculated?.FirstOrDefault(s => s.Name == item.Name);
+                bool changed = current != null && Math.Abs(current.Value - item.Value) >= 0.001f;
+                rows.Add(new StatRow(
+                    item.Name,
+                    FormatValue(item.Value),
+                    changed ? FormatValue(current!.Value) : "",
+                    changed,
+                    changed && current!.Value < item.Value));
+            }
+            StatList.ItemsSource = rows;
+        }
+        private void ModList_PreviewMouseWheel(object sender, MouseWheelEventArgs e)
+        {
+            if (FindScrollViewer(ModList) is not ScrollViewer viewer) return;
+
+            viewer.ScrollToHorizontalOffset(viewer.HorizontalOffset - e.Delta);
+            e.Handled = true;
+        }
+
+        private static ScrollViewer? FindScrollViewer(DependencyObject parent)
+        {
+            for (int i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
+            {
+                var child = VisualTreeHelper.GetChild(parent, i);
+                if (child is ScrollViewer viewer) return viewer;
+                if (FindScrollViewer(child) is ScrollViewer nested) return nested;
+            }
+            return null;
+        }
+
+        private static string FormatValue(float value)
+        {
+            return Math.Abs(value % 1) < 0.001f ? value.ToString("0") : value.ToString("0.##");
+        }
     }
+
+    public record StatRow(string Name, string BaseValue, string NewValue, bool Changed, bool Decreased);
 }
