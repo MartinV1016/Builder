@@ -39,7 +39,7 @@ namespace Builder.Data
             },
             new Entity
             {
-                Name="Excalibruh",
+                Name="Excalibur",
                 BaseStats = new()
                 {
                     new Stat("Health",300),

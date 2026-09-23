@@ -12,15 +12,18 @@ namespace Builder.Services
     {
         public List<Stat> Calculate(Build build)
         {
-            List<Stat> calculatedStats = build.Entity.BaseStats.Select(stat => new Stat(stat.Name, stat.Value)).ToList();
+            List<Stat> calculatedStats = new();
 
-            foreach (Mod mod in build.Mods)
+            var effects=build.Mods.SelectMany(mod=>mod.Effects).ToList();
+
+            foreach (var baseStat in build.Entity.BaseStats)
             {
-                foreach (ModEffect effect in mod.Effects)
-                {
-                    Stat? affectedStat = calculatedStats.FirstOrDefault(stat => stat.Name == effect.StatMod);
+                float flatBonus = 0f;
+                float percentBonus=0f;
 
-                    if (affectedStat == null)
+                foreach (var effect in effects)
+                {
+                    if (effect.StatMod != baseStat.Name)
                     {
                         continue;
                     }
@@ -28,14 +31,17 @@ namespace Builder.Services
                     switch (effect.Type)
                     {
                         case Modifier.Flat:
-                            affectedStat.Value += effect.Value;
+                            flatBonus += effect.Value;
                             break;
 
                         case Modifier.Percent:
-                            affectedStat.Value *= (1 + effect.Value / 100);
+                            percentBonus+=effect.Value;
                             break;
                     }
                 }
+                float finalValue = (baseStat.Value + flatBonus) * (1f + percentBonus / 100f);
+
+                calculatedStats.Add(new Stat(baseStat.Name, finalValue));
             }
 
             return calculatedStats;
